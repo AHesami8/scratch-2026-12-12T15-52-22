@@ -3,9 +3,11 @@
   'use strict';
 
   var WINDOW_SECONDS = 2.2; // note travel time from spawn to hit line
-  var PERFECT = 0.030;
-  var GOOD = 0.070;
-  var MISS = 0.120;
+  // Hit windows (doubled for easier gameplay)
+  var PERFECT = 0.060;   // ±60ms  -> perfect
+  var GOOD = 0.140;      // ±140ms -> good
+  var MISS = 0.230;      // ±230ms -> hit registered (late/early but counts)
+  var AUTO_MISS = 0.180; // note auto-missed if untouched for this long
   var KEY_KEYS = ['Q', 'W', 'E', 'R', 'T', 'Y'];
 
   var Game = {
@@ -208,7 +210,7 @@
         for (var i = 0; i < this.notes.length; i++) {
           var n = this.notes[i];
           if (n.judged) continue;
-          if (at - n.time > MISS) {
+          if (at - n.time > AUTO_MISS) {
             n.judged = true;
             n.hit = false;
             this._onMiss(n);
@@ -485,7 +487,7 @@
           if (note.judged) continue;
           var dt = note.time - at;
           if (dt > WINDOW_SECONDS + 0.5) continue;
-          if (dt < -MISS - 0.1) continue;
+          if (dt < -AUTO_MISS - 0.1) continue;
           var y = hitY - dt * pxPerSec;
           if (y < -r * 2 || y > h + r * 2) continue;
           var cx = note.column * colW + colW / 2;

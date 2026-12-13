@@ -1,5 +1,5 @@
 /* نوایان service worker: network-first, auto-update, offline-capable */
-var CACHE = 'noayan-v3';
+var CACHE = 'noayan-v4';
 var PRECACHE = [
   './',
   './index.html',
