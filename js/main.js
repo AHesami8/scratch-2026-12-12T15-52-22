@@ -177,10 +177,12 @@
 
   function bootstrap() {
     UI.Perf.init();
-    wireMenu();
-    Engine.init();
-    Game.init();
-    loadBuiltinLevels().then(function () { renderLevels(); }).catch(function () { renderLevels(); });
+    try { wireMenu(); } catch (e) { console.error('wireMenu failed', e); }
+    try { Engine.init(); } catch (e) { console.error('Engine.init failed', e); }
+    try { Game.init(); } catch (e) { console.error('Game.init failed', e); }
+    try {
+      loadBuiltinLevels().then(function () { renderLevels(); }).catch(function () { renderLevels(); });
+    } catch (e) { console.error('builtin load failed', e); renderLevels(); }
 
     // menu pulse using audio clock or system time
     UI.startMenuPulse(null, 110);
@@ -196,9 +198,24 @@
 
     // register service worker for PWA
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(function (err) {
-        // silent fail — only matters for PWA
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        // check for updates on load
+        if (reg && reg.update) reg.update().catch(function () {});
+      }).catch(function (err) {
         console.warn('SW register failed', err);
+      });
+
+      // Reload page once when a new SW takes over (so stale JS/CSS is replaced)
+      var reloaded = false;
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'SW_UPDATED' && !reloaded) {
+          reloaded = true;
+          try { window.location.reload(); } catch (err) {}
+        }
+      });
+
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!reloaded) { reloaded = true; try { window.location.reload(); } catch (err) {} }
       });
     }
 

@@ -3,7 +3,7 @@
   "name": "نوایان",
   "short_name": "نوایان",
   "description": "نوایان — بازی ریتمیک با ساخت مرحله. تقدیم به سید حسن شیرازی، آذر ۱۴۰۵",
-  "start_url": "./index.html",
+  "start_url": "./index.html?v=3",
   "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "fullscreen"],
