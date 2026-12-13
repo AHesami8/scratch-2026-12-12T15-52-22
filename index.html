@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0a1a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>نوایان</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" type="image/png" />
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ MAIN MENU ============ -->
+  <section id="screen-menu" class="screen active">
+    <div class="bg-pulse" id="menuPulse"></div>
+    <div class="menu-inner">
+      <h1 class="logo">نوایان</h1>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" data-goto="levels">🎮 شروع بازی</button>
+        <button class="btn btn-accent"  data-goto="engine">🛠️ ساخت مرحله</button>
+        <button class="btn btn-ghost"   id="btnSettings">⚙️ تنظیمات</button>
+        <button class="btn btn-ghost"   id="btnHelp">ℹ️ راهنما</button>
+      </div>
+    </div>
+    <div class="dedication">
+      <p>تقدیم به کارگردان عزیز، سید حسن شیرازی</p>
+      <p class="ded-line">تولدت مبارک</p>
+      <p class="ded-sign">امیررضا حسامی</p>
+      <p class="ded-date">آذر ۱۴۰۵</p>
+    </div>
+  </section>
+
+  <!-- ============ LEVEL SELECT ============ -->
+  <section id="screen-levels" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-goto="menu">←</button>
+      <h2>مراحل</h2>
+      <div style="display:flex;gap:6px">
+        <button class="icon-btn" id="btnPublishLevels" title="Export برای انتشار">📦</button>
+        <button class="icon-btn" id="btnImportLevel" title="Import">📥</button>
+      </div>
+    </header>
+    <div id="levelsList" class="levels-list"></div>
+    <p id="levelsEmpty" class="empty-hint">هنوز مرحله‌ای نساختی. برو به «ساخت مرحله» و اولین آهنگت رو ثبت کن!</p>
+    <input type="file" id="importLevelInput" accept="application/json,.json" hidden />
+  </section>
+
+  <!-- ============ ENGINE (EDITOR) ============ -->
+  <section id="screen-engine" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" data-goto="menu">←</button>
+      <h2>ساخت مرحله</h2>
+      <div style="display:flex;gap:6px">
+        <button class="icon-btn" id="btnNewLevel" title="مرحله جدید">➕</button>
+        <button class="icon-btn" id="btnSaveLevel" title="ذخیره">💾</button>
+      </div>
+    </header>
+
+    <div class="engine-controls">
+      <div class="field">
+        <label>نام مرحله</label>
+        <input type="text" id="levelName" placeholder="مثلاً: آهنگ اول" />
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>فایل موسیقی</label>
+          <input type="file" id="musicFile" accept="audio/*" />
+        </div>
+        <div class="field">
+          <label>تعداد ستون</label>
+          <select id="columnCount">
+            <option value="2">۲</option>
+            <option value="3">۳</option>
+            <option value="4" selected>۴</option>
+            <option value="5">۵</option>
+            <option value="6">۶</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>BPM</label>
+          <input type="number" id="bpmInput" value="120" min="40" max="240" step="1" />
+        </div>
+        <div class="field" style="flex:0 0 auto;min-width:70px">
+          <label>رنگ تم</label>
+          <input type="color" id="themeColor" value="#22d3ee" />
+        </div>
+      </div>
+    </div>
+
+    <div class="engine-stage-wrap">
+      <canvas id="engineCanvas"></canvas>
+      <div id="engineHint" class="canvas-hint">آهنگ رو پلی کن و با کیبورد نوت بذار</div>
+    </div>
+
+    <div class="engine-bar">
+      <button class="btn btn-primary" id="btnPlayPause">▶️ پلی</button>
+      <button class="btn btn-ghost" id="btnRestart">⏮️ از اول</button>
+      <button class="btn btn-ghost" id="btnUndo">↶ حذف آخری</button>
+      <button class="btn btn-ghost" id="btnClearNotes">🗑️ پاک کردن</button>
+      <span class="note-count">نوت‌ها: <b id="noteCount">0</b></span>
+    </div>
+    <div class="engine-keys">
+      <div id="keyRow" class="key-row"></div>
+      <p class="key-hint">کلیدها: <span id="keyHint">Q W E R</span> — برای هر ستون یک کلید</p>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" class="screen">
+    <header class="topbar game-topbar">
+      <button class="icon-btn" id="btnQuitGame">←</button>
+      <h2 id="gameTitle">بازی</h2>
+      <span class="score-live"><b id="liveScore">0</b></span>
+    </header>
+    <div class="game-stage-wrap">
+      <canvas id="gameCanvas"></canvas>
+      <div id="gameOverlay" class="game-overlay">
+        <div id="overlayInner" class="overlay-inner">
+          <h3 id="overlayTitle">آماده‌ای؟</h3>
+          <p id="overlayText"></p>
+          <button class="btn btn-primary" id="btnStartGame">شروع</button>
+          <button class="btn btn-ghost" id="btnBackToLevels" style="display:none;margin-top:8px">← بازگشت به مراحل</button>
+        </div>
+      </div>
+    </div>
+    <div class="game-bar">
+      <div class="stat"><span>Combo</span><b id="liveCombo">0</b></div>
+      <div class="stat"><span>Accuracy</span><b id="liveAcc">100%</b></div>
+    </div>
+  </section>
+
+  <!-- ============ HELP MODAL ============ -->
+  <div id="helpModal" class="modal">
+    <div class="modal-card">
+      <h3>راهنما</h3>
+      <p><b>ساخت مرحله:</b> اسم مرحله رو وارد کن، فایل آهنگ رو انتخاب کن، تعداد ستون و BPM رو بذار، پلی رو بزن و با کلیدهای کیبورد (Q W E R ...) در لحظه نوت‌ها رو ثبت کن. با 💾 ذخیره کن.</p>
+      <p><b>بازی:</b> دایره‌ها از بالا میان. وقتی به خط پایین رسیدن روی همون ستون (لمس/کلیک) بزن. دقت بیشتر = امتیاز بیشتر.</p>
+      <p><b>دقت:</b> Perfect ±30ms · Good ±70ms · Miss ±120ms بیرون</p>
+      <button class="btn btn-primary" id="btnCloseHelp">فهمیدم</button>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS MODAL ============ -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-card">
+      <h3>تنظیمات</h3>
+      <label style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:rgba(255,255,255,.05);cursor:pointer">
+        <input type="checkbox" id="perfToggle" style="width:20px;height:20px" />
+        <span style="font-size:14px">حالت سبک (برای گوشی‌های ضعیف)</span>
+      </label>
+      <p style="font-size:12px;color:#8b8fb3;line-height:1.7">
+        حالت سبک: بدون افکت ذرات، بدون لرزش صفحه، بدون پالس پس‌زمینه، رزولوشن پایین‌تر. برای FPS پایین توصیه می‌شود.
+      </p>
+      <button class="btn btn-primary" id="btnCloseSettings">باشه</button>
+    </div>
+  </div>
+
+  <!-- ============ TOAST ============ -->
+  <div id="toast" class="toast"></div>
+
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/builtin.js" onerror="void 0"></script>
+<script src="js/ui.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
